@@ -1,0 +1,42 @@
+{
+  "popup": {
+    "title": "點文字就停",
+    "width": 240,
+    "height": 60,
+    "messages": [
+      "愛你老幾",
+      "好好愛自己",
+      "好好吃飯",
+      "保持好心情",
+      "我想你了",
+      "順順利利",
+      "別熬夜",
+      "天涼了多穿衣服"
+    ],
+    "background_colors": [
+      "pink",
+      "lightblue",
+      "lightgreen",
+      "lemonchiffon",
+      "hotpink",
+      "skyblue"
+    ],
+    "text_color": "black",
+    "font_family": "Microsoft JhengHei",
+    "font_size": 14
+  },
+  "heart": {
+    "window_count": 100,
+    "ending_message": "充實自己",
+    "draw_ms": 3000,
+    "hold_ms": 2500
+  },
+  "scatter": {
+    "window_count": 350,
+    "fill_ms": 3500,
+    "hold_ms": 10000
+  },
+  "closing": {
+    "duration_ms": 1000
+  }
+}
