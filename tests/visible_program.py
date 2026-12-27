@@ -5,9 +5,8 @@ import threading
 import time
 import tkinter as tk
 from ctypes import wintypes
-from pathlib import Path
 
-from hidden_program import load_program
+from hidden_program import SETTINGS_PATH, load_program
 from isolated_desktop import leave_user_desktop
 
 WM_CLOSE = 0x0010
@@ -82,9 +81,8 @@ def post_input(trigger, handle, program_thread):
 
 def main():
     leave_user_desktop()
-    settings_path = Path(sys.argv[1])
-    scenario = json.loads(sys.argv[2])
-    settings = json.loads(settings_path.read_text(encoding="utf-8"))
+    scenario = json.loads(sys.argv[1])
+    settings = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
     heart_count = settings["heart"]["window_count"]
     scatter_count = settings["scatter"]["window_count"]
     program = load_program()
@@ -124,7 +122,7 @@ def main():
     program.LoveShow._open_popup = watched_open_popup
     program.LoveShow.stop = watched_stop
     threading.Thread(target=send_input_at_moment, daemon=True).start()
-    exit_code = program.main(settings_path)
+    exit_code = program.main(SETTINGS_PATH)
     report["created"] = len(VisiblePopup.created)
     print(json.dumps(report))
     sys.exit(exit_code)

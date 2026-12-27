@@ -7,6 +7,7 @@ from pathlib import Path
 from isolated_desktop import leave_user_desktop
 
 PROGRAM_PATH = Path(__file__).resolve().parent.parent / "Love-in-Progress.py"
+SETTINGS_PATH = Path("config.json")
 POLL_MS = 5
 
 
@@ -80,12 +81,11 @@ def trigger_stop(program, trigger):
 
 def main():
     leave_user_desktop()
-    settings_path = Path(sys.argv[1])
-    scenario = json.loads(sys.argv[2])
+    scenario = json.loads(sys.argv[1])
     program = load_program()
     tk.Toplevel = HiddenPopup
     HiddenPopup.fail_at = scenario.get("fail_at")
-    settings = json.loads(settings_path.read_text(encoding="utf-8"))
+    settings = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
     heart_count = settings["heart"]["window_count"]
     total_count = heart_count + settings["scatter"]["window_count"]
     report = {"messages": [], "geometries": [], "topmost": [], "mapped": 0}
@@ -123,7 +123,7 @@ def main():
         return run_show(show)
 
     program.LoveShow.run = watched_run
-    exit_code = program.main(settings_path)
+    exit_code = program.main(SETTINGS_PATH)
     report["created"] = len(HiddenPopup.created)
     report["closed"] = HiddenPopup.closed
     report["focus_requests"] = HiddenPopup.focus_requests

@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-from hidden_program import PROGRAM_PATH, load_program
+from hidden_program import PROGRAM_PATH, SETTINGS_PATH, load_program
 
 program = load_program()
 
@@ -47,12 +47,13 @@ def changed_settings(changes):
     return settings
 
 
-def run_process(arguments):
+def run_process(arguments, directory=None):
     return subprocess.run(
         [sys.executable, "-B", "-X", "utf8", *map(str, arguments)],
         capture_output=True,
         encoding="utf-8",
         timeout=PROCESS_TIMEOUT_SECONDS,
+        cwd=directory,
     )
 
 
@@ -86,7 +87,7 @@ class TemporaryDirectoryTestCase(unittest.TestCase):
         self.directory = Path(directory.name)
 
     def write_settings(self, content):
-        path = self.directory / "config.json"
+        path = self.directory / SETTINGS_PATH
         if isinstance(content, bytes):
             path.write_bytes(content)
         else:
@@ -367,11 +368,13 @@ class ShowProcessTests(unittest.TestCase):
         cls.addClassCleanup(executor.shutdown)
         cls.runs = {}
         for name, (changes, scenario) in cls.scenarios.items():
-            path = Path(directory.name) / f"{name}.json"
+            run_directory = Path(directory.name) / name
+            run_directory.mkdir()
             settings = changed_settings({**cls.quick_settings, **changes})
-            path.write_text(json.dumps(settings, ensure_ascii=False), encoding="utf-8")
-            arguments = [HIDDEN_PROGRAM_PATH, path, json.dumps(scenario)]
-            cls.runs[name] = executor.submit(run_process, arguments)
+            content = json.dumps(settings, ensure_ascii=False)
+            (run_directory / SETTINGS_PATH).write_text(content, encoding="utf-8")
+            arguments = [HIDDEN_PROGRAM_PATH, json.dumps(scenario)]
+            cls.runs[name] = executor.submit(run_process, arguments, run_directory)
 
     def finished_run(self, name):
         result = self.runs[name].result()
@@ -476,9 +479,9 @@ class VisibleShowTests(TemporaryDirectoryTestCase):
     }
 
     def assert_input_stops(self, settings, moment, trigger):
-        path = self.write_settings(changed_settings(settings))
+        self.write_settings(changed_settings(settings))
         scenario = json.dumps({"moment": moment, "trigger": trigger})
-        result = run_process([VISIBLE_PROGRAM_PATH, path, scenario])
+        result = run_process([VISIBLE_PROGRAM_PATH, scenario], self.directory)
         self.assertEqual(result.returncode, program.EXIT_OK, result.stderr)
         self.assertEqual(result.stderr, "")
         report = json.loads(result.stdout)
